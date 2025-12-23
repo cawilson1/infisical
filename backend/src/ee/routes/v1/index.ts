@@ -33,6 +33,7 @@ import { registerPamFolderRouter } from "./pam-folder-router";
 import { PAM_RESOURCE_REGISTER_ROUTER_MAP } from "./pam-resource-routers";
 import { registerPamResourceRouter } from "./pam-resource-routers/pam-resource-router";
 import { registerPamSessionRouter } from "./pam-session-router";
+import { registerPamWebAccessRouter } from "./pam-web-access-router";
 import { registerPITRouter } from "./pit-router";
 import { registerPkiAcmeRouter } from "./pki-acme-router";
 import { registerProjectRoleRouter } from "./project-role-router";
@@ -195,6 +196,8 @@ export const registerV1EERoutes = async (server: FastifyZodProvider) => {
     async (pamRouter) => {
       await pamRouter.register(registerPamFolderRouter, { prefix: "/folders" });
       await pamRouter.register(registerPamSessionRouter, { prefix: "/sessions" });
+      // Browser-based Postgres access
+      await pamRouter.register(registerPamWebAccessRouter, { prefix: "/web-access" });
 
       await pamRouter.register(
         async (pamAccountRouter) => {

@@ -1,0 +1,1 @@
+export { PamWebAccessPage } from "./PamWebAccessPage";

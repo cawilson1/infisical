@@ -1,0 +1,75 @@
+### PAM Web Access - Authenticated Routes
+### Uses JWT authentication
+### Use generate-test-jwt.js at root with relevant variables changed to get the token
+
+@baseUrl = http://localhost:8080/api/v1/pam/web-access
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRoVG9rZW5UeXBlIjoiYWNjZXNzVG9rZW4iLCJhdXRoTWV0aG9kIjoiZW1haWwiLCJ1c2VySWQiOiJlMzc1NTE4OS0xMGJkLTQ3ZmEtODIwNy1mZmU5ZTU2MDAwMWYiLCJ0b2tlblZlcnNpb25JZCI6IjAyOWI4MmI4LTliODUtNDljMS1hN2E1LTNmNTdmNzE2MjI5NiIsImFjY2Vzc1ZlcnNpb24iOjEsIm9yZ2FuaXphdGlvbklkIjoiNzA4MDE5MGMtYzllNS00MWM2LWE1MjUtNmQ1NGQzMjhhMzQ3IiwiaWF0IjoxNzY2NTE1ODI2LCJleHAiOjE3NjY2MDIyMjZ9.3hQLj4Qb-XbhEE-ECO57eZ7gIosVM3JDlTROuN_UX4s
+
+@projectId = d715a8e9-faf9-462f-a8cf-40265268ad39
+@accountPath = pamaccount
+
+@sessionId = bff9029e-1925-4f40-85d2-b3962caee2dd
+
+### ============================================
+### 1. Start a session (no password needed - gateway handles auth)
+### ============================================
+POST {{baseUrl}}/start
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "accountPath": "{{accountPath}}",
+  "projectId": "{{projectId}}"
+}
+
+### ============================================
+### 2. Execute a query
+### ============================================
+POST {{baseUrl}}/{{sessionId}}/query
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "sql": "SELECT * FROM users"
+}
+
+### ============================================
+### 3. More query examples
+### ============================================
+
+### List tables
+POST {{baseUrl}}/{{sessionId}}/query
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "sql": "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
+}
+
+### Current user and database
+POST {{baseUrl}}/{{sessionId}}/query
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "sql": "SELECT current_user, current_database()"
+}
+
+### ============================================
+### 4. List active sessions
+### ============================================
+GET {{baseUrl}}/sessions
+Authorization: Bearer {{token}}
+
+### ============================================
+### 5. Stop session
+### ============================================
+POST {{baseUrl}}/{{sessionId}}/stop
+Authorization: Bearer {{token}}
+
+
+INSERT INTO users (name, email) VALUES ('David', 'david@example.com');
+
+UPDATE users SET name = 'Alice Smith 2', email = 'alice.smith@example.com' WHERE id = 1;
+
+DELETE FROM users WHERE id = 3;

@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { faCopy } from "@fortawesome/free-regular-svg-icons";
-import { faUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
+import { faGlobe, faUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import ms from "ms";
 
 import { createNotification } from "@app/components/notifications";
-import { FormLabel, IconButton, Input, Modal, ModalContent } from "@app/components/v2";
+import { Button, FormLabel, IconButton, Input, Modal, ModalContent } from "@app/components/v2";
 import { PamResourceType, TPamAccount } from "@app/hooks/api/pam";
 
 type Props = {
@@ -24,6 +25,10 @@ export const PamAccessAccountModal = ({
   accountPath
 }: Props) => {
   const [duration, setDuration] = useState("4h");
+  const navigate = useNavigate();
+  const { orgId } = useParams({
+    from: "/_authenticate/_inject-org-details/_org-layout/organizations/$orgId/projects/pam/$projectId/_pam-layout/accounts"
+  });
 
   const { protocol, hostname, port } = window.location;
   const portSuffix = port && port !== "80" && port !== "443" ? `:${port}` : "";
@@ -142,6 +147,29 @@ export const PamAccessAccountModal = ({
           <span>Install the Infisical CLI</span>
           <FontAwesomeIcon icon={faUpRightFromSquare} className="size-3" />
         </a>
+
+        {account?.resource.resourceType === PamResourceType.Postgres && (
+          <div className="mt-6 border-t border-mineshaft-600 pt-4">
+            <p className="mb-3 text-sm text-mineshaft-300">
+              Or access directly from your browser:
+            </p>
+            <Button
+              onClick={() => {
+                onOpenChange(false);
+                navigate({
+                  to: "/organizations/$orgId/projects/pam/$projectId/web-access",
+                  params: { orgId, projectId },
+                  search: { accountPath: fullAccountPath, projectId }
+                });
+              }}
+              leftIcon={<FontAwesomeIcon icon={faGlobe} />}
+              colorSchema="secondary"
+              className="w-full"
+            >
+              Initiate PAM Web Access Session
+            </Button>
+          </div>
+        )}
       </ModalContent>
     </Modal>
   );

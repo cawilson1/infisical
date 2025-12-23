@@ -206,3 +206,74 @@ export const useDeletePamFolder = () => {
     }
   });
 };
+
+// PAM Web Access
+export type TStartPamWebAccessDTO = {
+  accountPath: string;
+  projectId: string;
+  duration?: number;
+};
+
+export type TStartPamWebAccessResponse = {
+  sessionId: string;
+  username?: string;
+  database?: string;
+  message: string;
+};
+
+export type TExecutePamWebAccessQueryDTO = {
+  sessionId: string;
+  sql: string;
+};
+
+export type TExecutePamWebAccessQueryResponse = {
+  columns: string[];
+  rows: Record<string, unknown>[];
+  rowCount: number;
+};
+
+export type TStopPamWebAccessDTO = {
+  sessionId: string;
+};
+
+export const useStartPamWebAccess = () => {
+  return useMutation({
+    mutationFn: async ({ accountPath, projectId, duration }: TStartPamWebAccessDTO) => {
+      const { data } = await apiRequest.post<TStartPamWebAccessResponse>(
+        "/api/v1/pam/web-access/start",
+        {
+          accountPath,
+          projectId,
+          duration
+        }
+      );
+
+      return data;
+    }
+  });
+};
+
+export const useExecutePamWebAccessQuery = () => {
+  return useMutation({
+    mutationFn: async ({ sessionId, sql }: TExecutePamWebAccessQueryDTO) => {
+      const { data } = await apiRequest.post<TExecutePamWebAccessQueryResponse>(
+        `/api/v1/pam/web-access/${sessionId}/query`,
+        { sql }
+      );
+
+      return data;
+    }
+  });
+};
+
+export const useStopPamWebAccess = () => {
+  return useMutation({
+    mutationFn: async ({ sessionId }: TStopPamWebAccessDTO) => {
+      const { data } = await apiRequest.post<{ success: boolean }>(
+        `/api/v1/pam/web-access/${sessionId}/stop`
+      );
+
+      return data;
+    }
+  });
+};

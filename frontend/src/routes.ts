@@ -375,6 +375,7 @@ const pamRoutes = route("/organizations/$orgId/projects/pam/$projectId", [
     route("/settings", "pam/SettingsPage/route.tsx"),
     route("/approvals", "pam/ApprovalsPage/route.tsx"),
     route("/approval-requests/$approvalRequestId", "pam/ApprovalRequestDetailPage/route.tsx"),
+    route("/web-access", "pam/PamWebAccessPage/route.tsx"),
 
     // Access Management
     route("/access-management", "project/AccessControlPage/route-pam.tsx"),
